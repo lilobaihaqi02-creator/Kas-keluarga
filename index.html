@@ -244,6 +244,7 @@ function vRingkasan(){
     <div class="big num">${rp(inReal-outReal)}</div><div class="mut">Rencana ${rp(inPlan-outPlan)} · ${mt.length} transaksi</div>
     <div class="duo"><div class="card"><div class="mut">Pemasukan</div><div class="v in-c num">${rp(inReal)}</div>${bar(inReal,inPlan,'in')}<div class="pct">dari ${rp(inPlan)}</div></div>
     <div class="card"><div class="mut">Pengeluaran</div><div class="v out-c num">${rp(outReal)}</div>${bar(outReal,outPlan,'')}<div class="pct">dari ${rp(outPlan)}</div></div></div></section>`;
+  h+=`<div class="acts" style="margin:-4px 0 14px"><label class="btn ghost sm filebtn">📷 Scan struk<input type="file" accept="image/*" capture="environment" id="sqf" hidden></label><button class="btn ghost sm" data-act="imopen">⇪ Impor mutasi bank</button></div>`;
   if(nBelum)h+=`<section class="card alert"><p><b class="num">${rp(belum)}</b> belanja gelondongan belum dirinci (${nBelum} transaksi). Angka per pos di bawah belum termasuk ini.</p><button class="btn sm" data-act="cekdulu">Rinci</button></section>`;
   if(lst&&lst.bad)h+=`<section class="card alert"><p>Cek saldo terakhir (${tglTxt(lastCek)}): ${lst.bad} rekening belum seimbang, selisih ${rp(lst.tot)}.</p><button class="btn sm" data-act="go" data-v="rekon">Lihat</button></section>`;
   else if(lastCek!==today())h+=`<section class="card"><div class="row"><p style="margin:0" class="mut">${lastCek?'Cek saldo terakhir '+tglTxt(lastCek)+'.':'Belum pernah cek saldo bank.'} Cek hari ini?</p><button class="btn ghost sm" data-act="go" data-v="rekon">Cek saldo</button></div></section>`;
@@ -267,7 +268,7 @@ function vRingkasan(){
 }
 function vTransaksi(){
   const rk=`<div class="chips">${[{id:'',nama:'Semua rekening'},...S.rekening].map(r=>`<button class="chip ${r.id===rekSel?'on':''}" data-act="reksel" data-v="${esc(r.id)}">${esc(r.nama)}</button>`).join('')}</div>`;
-  const ib=`<div class="acts" style="margin:0 0 12px"><button class="btn ghost sm" data-act="imopen">⇪ Impor mutasi bank</button></div>`;
+  const ib=`<div class="acts" style="margin:0 0 12px"><button class="btn ghost sm" data-act="imopen">⇪ Impor mutasi bank</button><label class="btn ghost sm filebtn">📷 Scan struk<input type="file" accept="image/*" capture="environment" id="sqf" hidden></label></div>`;
   if(rekSel&&S.rekening.some(r=>r.id===rekSel))return rk+ib+vKoran();
   const{mt}=hitung();
   let list=mt.filter(t=>match(t,filt));
@@ -420,7 +421,7 @@ function tebakTrx(ket,kredit){
   if(kredit===undefined){const h=tebakPos(ket,S.posMasuk);if(h&&h.src!=='kamus')return{jenis:'Pemasukan',pos:h.pos,src:h.src}}
   return null;
 }
-const SRC={aturan:'aturan Anda',riwayat:'riwayat',belajar:'pola yang dipelajari',kamus:'kamus bawaan'};
+const SRC={tarik:'pola tarik tunai',rekening:'pengenal rekening',aturan:'aturan Anda',riwayat:'riwayat',belajar:'pola yang dipelajari',kamus:'kamus bawaan'};
 
 /* ---------- angka ---------- */
 function parseAmt(x){let s=String(x).replace(/rp\.?/i,'').replace(/\s/g,'');const neg=/^-|-$|^\(/.test(s);s=s.replace(/[^\d.,]/g,'');if(/[.,]\d{2}$/.test(s)&&/[.,].*[.,]\d{2}$|^\d+[.,]\d{2}$/.test(s))s=s.slice(0,-3);const n=Number(s.replace(/[.,]/g,''))||0;return neg?-n:n}
@@ -491,7 +492,22 @@ async function pdfText(file){
 }
 let IM=null;
 function impOpen(){IM={rek:rekSel||(S.rekening[0]?S.rekening[0].id:''),rows:[],step:'input',msg:''};F={kind:'imp'};impSheet()}
-function impVal(r){const g=tebakTrx(r.ket,r.kredit);if(!g)return{val:r.kredit?'':'',src:''};return{val:g.jenis==='Gelondongan'?'G:':(g.jenis==='Pemasukan'?'M:':'P:')+g.pos,src:g.src}}
+const TARIK=/tarik ?tunai|penarikan|tarikan|\batm\b|withdraw|tartun|cash out|setor tarik/;
+const rekTunai=()=>S.rekening.find(x=>/tunai|cash|dompet/i.test(x.nama+' '+(x.bank||'')));
+function rekLain(ket,src){
+  const s=' '+norm(ket)+' ',tw=new Set(toks(ket)),cand=S.rekening.filter(x=>x.id!==src&&!/tunai|cash|dompet/i.test(x.nama+' '+(x.bank||'')));
+  const byKey=cand.filter(x=>String(x.kunci||'').split(',').map(k=>norm(k)).filter(k=>k.length>=3).some(k=>s.includes(' '+k+' ')||s.includes(k)));
+  if(byKey.length===1)return byKey[0].id;
+  const both=cand.filter(x=>toks(x.bank).some(w=>tw.has(w))&&toks(x.pemilik).some(w=>tw.has(w)));
+  if(both.length===1&&/tr(an)?sf|transfer|trf|pindah|kirim|bi ?fast|online|e ?banking|m ?banking|antar|ke |dari /i.test(s))return both[0].id;
+  return null;
+}
+function tebakPindah(ket,src,kredit){
+  if(!kredit&&TARIK.test(norm(ket))&&!/biaya|adm|admin|fee|iuran/.test(norm(ket))){const t=rekTunai();if(t&&t.id!==src)return{val:'T:'+t.id,src:'tarik'}}
+  const o=rekLain(ket,src);if(o)return{val:(kredit?'F:':'T:')+o,src:'rekening'};
+  return null;
+}
+function impVal(r){const p=tebakPindah(r.ket,IM.rek,r.kredit);if(p)return p;const g=tebakTrx(r.ket,r.kredit);if(!g)return{val:r.kredit?'':'',src:''};return{val:g.jenis==='Gelondongan'?'G:':(g.jenis==='Pemasukan'?'M:':'P:')+g.pos,src:g.src}}
 function impSheet(){
   let h=`<div class="row" style="margin-bottom:14px"><h2>Impor mutasi bank</h2><button class="btn ghost sm" data-act="close">Tutup</button></div>`;
   if(IM.step==='input'){
@@ -505,7 +521,7 @@ function impSheet(){
   const sel=IM.rows.filter(r=>r.sel),dup=IM.rows.filter(r=>r.dup).length,auto=IM.rows.filter(r=>r.val&&r.src).length;
   h+=`<p class="mut">${IM.rows.length} baris terbaca dari <b>${esc(rekName(IM.rek))}</b> · ${auto} langsung diposkan otomatis${dup?` · ${dup} kemungkinan sudah tercatat (tidak dicentang)`:''}. Periksa, lalu simpan.</p>`;
   h+=IM.rows.map((r,i)=>{
-    const posOpt=r.kredit?`<option value="">Pilih pos kredit…</option>${S.posMasuk.map(p=>`<option value="M:${esc(p.id)}" ${r.val==='M:'+p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}`
+    const posOpt=r.kredit?`<option value="">Pilih pos kredit…</option><optgroup label="Pos">${S.posMasuk.map(p=>`<option value="M:${esc(p.id)}" ${r.val==='M:'+p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}</optgroup><optgroup label="Transfer dari rekening sendiri">${S.rekening.filter(x=>x.id!==IM.rek).map(x=>`<option value="F:${esc(x.id)}" ${r.val==='F:'+x.id?'selected':''}>${esc(x.nama)}</option>`).join('')}</optgroup>`
       :`<option value="">Pilih pos debet…</option><option value="G:" ${r.val==='G:'?'selected':''}>Debet gelondongan (rinci nanti)</option><optgroup label="Pos">${S.posKeluar.map(p=>`<option value="P:${esc(p.id)}" ${r.val==='P:'+p.id?'selected':''}>${esc(p.nama)}</option>`).join('')}</optgroup><optgroup label="Transfer ke rekening sendiri">${S.rekening.filter(x=>x.id!==IM.rek).map(x=>`<option value="T:${esc(x.id)}" ${r.val==='T:'+x.id?'selected':''}>${esc(x.nama)}</option>`).join('')}</optgroup>`;
     return`<div class="imr ${r.sel?'':'off'}"><div class="row"><label class="ck"><input type="checkbox" data-im="${i}" data-k="sel" ${r.sel?'checked':''}> ${tglTxt(r.tgl)}</label>
     <button class="chip ${r.kredit?'on':''}" data-act="imdk" data-i="${i}">${r.kredit?'Kredit':'Debet'}</button><b class="num ${r.kredit?'in-c':'out-c'}">${rp(r.nominal)}</b></div>
@@ -521,13 +537,20 @@ async function impBaca(){
   catch(e){IM.msg='Gagal membaca file: '+(e.message||e);return impSheet()}
   const rows=parseMutasi(txt||'');
   if(!rows.length){IM.msg='Tidak ada baris mutasi yang terbaca. Pastikan setiap baris berisi tanggal dan nominal.';return impSheet()}
-  IM.rows=rows.map(r=>{const dup=T.some(t=>t.rek===IM.rek&&t.tgl===r.tgl&&Math.abs((+t.nominal||0)-r.nominal)<1&&((t.jenis==='Pemasukan')===r.kredit));return Object.assign(r,{dup,sel:!dup},impVal(r))});
+  const dekat=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5)<=2,sama=(t,r)=>Math.abs((+t.nominal||0)-r.nominal)<1;
+  IM.rows=rows.map(r=>{Object.assign(r,impVal(r));const[k,v]=(r.val||'').split(':');
+    const dup=T.some(t=>sama(t,r)&&(
+      (t.jenis==='Transfer'&&k==='T'&&t.rek===IM.rek&&t.tujuan===v&&dekat(t.tgl,r.tgl))||
+      (t.jenis==='Transfer'&&k==='F'&&t.rek===v&&t.tujuan===IM.rek&&dekat(t.tgl,r.tgl))||
+      (t.jenis==='Transfer'&&r.kredit&&t.tujuan===IM.rek&&dekat(t.tgl,r.tgl))||
+      (t.jenis!=='Transfer'&&t.rek===IM.rek&&t.tgl===r.tgl&&((t.jenis==='Pemasukan')===r.kredit))));
+    return Object.assign(r,{dup,sel:!dup})});
   IM.step='review';IM.msg='';impSheet();
 }
 async function impSimpan(btn){
   const rows=IM.rows.filter(r=>r.sel);if(!rows.length){IM.msg='Tidak ada baris yang dicentang.';return impSheet()}
   if(rows.some(r=>!r.val)){IM.msg='Masih ada baris tercentang tanpa pos. Pilih pos atau hapus centangnya.';return impSheet()}
-  const now=Date.now(),objs=rows.map((r,i)=>{const[k,v]=r.val.split(':');return{id:uid()+i,tgl:r.tgl,jenis:k==='M'?'Pemasukan':k==='G'?'Gelondongan':k==='T'?'Transfer':'Pengeluaran',rek:IM.rek,pos:(k==='M'||k==='P')?v:'',tujuan:k==='T'?v:'',ket:r.ket,nominal:r.nominal,rincian:[],dibuat:now+i,cocok:true,sumber:'impor'}});
+  const now=Date.now(),objs=rows.map((r,i)=>{const[k,v]=r.val.split(':');return{id:uid()+i,tgl:r.tgl,jenis:k==='M'?'Pemasukan':k==='G'?'Gelondongan':(k==='T'||k==='F')?'Transfer':'Pengeluaran',rek:k==='F'?v:IM.rek,pos:(k==='M'||k==='P')?v:'',tujuan:k==='T'?v:k==='F'?IM.rek:'',ket:r.ket,nominal:r.nominal,rincian:[],dibuat:now+i,cocok:true,sumber:'impor'}});
   btn.disabled=true;btn.textContent='Menyimpan…';
   try{const iso=new Date().toISOString();for(let i=0;i<objs.length;i+=200){const r=await sb.from('trx').upsert(objs.slice(i,i+200).map(({id,...d})=>({id,data:d,updated_at:iso})));if(r.error)throw r.error}
     T=T.concat(objs);setSync(objs.length+' mutasi tersimpan');rekSel=IM.rek;IM=null;close();render()}
@@ -539,6 +562,7 @@ const SKIP=/tunai|cash|kembali|change|ppn|pajak|dpp|disc|diskon|hemat|potong|kar
 function parseStruk(text){
   const lines=text.split(/\r?\n/).map(l=>l.replace(/[|_~`]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
   let toko='';for(const l of lines.slice(0,4)){if(/[a-z]{3,}/i.test(l)&&!/\d{4,}/.test(l)){toko=l;break}}
+  let tgl=null;for(const l of lines){const m=l.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/);if(m){const t=parseTgl(m[0]);if(t&&t<=today()){tgl=t;break}}}
   let total=0;for(const l of lines)if(/total|jumlah|grand|tagihan|harus dibayar/i.test(l)&&!/sub|item|qty|hemat|disc/i.test(l)){const a=[...l.matchAll(AMT)].map(m=>parseAmt(m[0])).filter(n=>n>0);if(a.length)total=Math.max(total,a[a.length-1])}
   const items=[];let pend=null;
   for(const l of lines){
@@ -556,29 +580,57 @@ function parseStruk(text){
     else h=v[0];
     if(h>=100&&h<10000000)items.push({item:nm.replace(/^\d+\s+/,''),qty:q,harga:h});
   }
-  return{toko,total,items};
+  return{toko,tgl,total,items};
 }
 async function prepImg(file){
   try{const bmp=await createImageBitmap(file),k=Math.min(1,1800/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
     const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.92))}catch(_){return file}
 }
+async function ocr(file,msg){
+  msg('Menyiapkan pembaca struk… (pertama kali agak lama)');
+  const Tz=await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract');
+  const w=await Tz.createWorker('ind+eng',1,{logger:m=>{if(m.status==='recognizing text')msg('Membaca struk… '+Math.round(m.progress*100)+'%')}});
+  const{data}=await w.recognize(await prepImg(file));await w.terminate();return data.text||'';
+}
+function keRincian(items){let n=0;const rows=items.map(it=>{const g=tebakPos(it.item,S.posKeluar);if(g)n++;return{item:it.item,qty:it.qty,harga:it.harga,pos:g?g.pos:'',auto:g?g.src:''}});return{rows,n}}
+const infoScan=(r,n)=>r.items.length?`${r.items.length} item terbaca dari struk${r.total?', total '+rp(r.total):''}. Pos ditebak otomatis untuk ${n} item. Periksa nama, qty, dan harga; hasil baca foto bisa keliru.`:'Tidak ada item yang terbaca. Coba foto lebih dekat, lurus, dan terang, atau isi manual.';
 async function scanStruk(file){
   const msg=t=>{const e=$('#scanmsg');if(e)e.textContent=t};
-  msg('Menyiapkan pembaca struk… (pertama kali agak lama)');
-  try{
-    const Tz=await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract');
-    const w=await Tz.createWorker('ind+eng',1,{logger:m=>{if(m.status==='recognizing text')msg('Membaca struk… '+Math.round(m.progress*100)+'%')}});
-    const{data}=await w.recognize(await prepImg(file));await w.terminate();
-    const r=parseStruk(data.text||'');
-    if(!F)return;
-    let n=0;for(const it of r.items){const g=tebakPos(it.item,S.posKeluar);if(g)n++;F.rincian.push({item:it.item,qty:it.qty,harga:it.harga,pos:g?g.pos:'',auto:g?g.src:''})}
+  try{const r=parseStruk(await ocr(file,msg));if(!F)return;
+    const{rows,n}=keRincian(r.items);F.rincian=F.rincian.concat(rows);
     if(!F.ket&&r.toko)F.ket=r.toko;
     if(!num(F.nominal))F.nominal=r.total||F.rincian.reduce((a,x)=>a+(num(x.qty)||1)*num(x.harga),0);
-    F.scanInfo=r.items.length?`${r.items.length} item terbaca dari struk${r.total?', total '+rp(r.total):''}. Pos ditebak otomatis untuk ${n} item. Periksa nama, qty, dan harga; hasil baca foto bisa keliru.`:'Tidak ada item yang terbaca. Coba foto lebih dekat, lurus, dan terang, atau isi manual.';
-    trxSheet();
+    F.scanInfo=infoScan(r,n);trxSheet();
   }catch(e){msg('Gagal membaca struk: '+(e.message||e))}
 }
-
+let SQ=null;
+function cariPasangan(r){
+  const tw=new Set(toks(r.toko)),base=r.tgl||today(),dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
+  return T.filter(t=>t.jenis==='Gelondongan'&&(+t.nominal||0)-rinci(t)>0.5).map(t=>{
+    const n=+t.nominal||0,why=[];let sc=0;
+    if(r.total&&Math.abs(n-r.total)<1){sc+=5;why.push('nominal sama persis')}else if(r.total&&Math.abs(n-r.total)<=Math.max(1000,r.total*0.02)){sc+=2;why.push('nominal hampir sama')}
+    const d=dd(t.tgl,base);if(d<=1){sc+=2;why.push(r.tgl?'tanggal sama':'baru-baru ini')}else if(d<=4){sc+=1;why.push('tanggal berdekatan')}
+    if(toks(t.ket).some(w=>tw.has(w))){sc+=2;why.push('nama toko cocok')}
+    return{t,sc,d,why}}).filter(x=>x.sc>=2).sort((a,b)=>b.sc-a.sc||a.d-b.d).slice(0,5);
+}
+async function scanCepat(file){
+  SQ={step:'baca',msg:'Menyiapkan pembaca struk…'};F={kind:'sq'};sqSheet();
+  try{const r=parseStruk(await ocr(file,m=>{if(!SQ)return;SQ.msg=m;const e=$('#sqmsg');if(e)e.textContent=m}));if(!SQ)return;
+    Object.assign(SQ,{step:'hasil',r,cands:cariPasangan(r)});sqSheet()}
+  catch(e){if(SQ){SQ.step='baca';SQ.msg='Gagal membaca struk: '+(e.message||e);sqSheet()}}
+}
+function sqSheet(){
+  let h=`<div class="row" style="margin-bottom:14px"><h2>Scan struk</h2><button class="btn ghost sm" data-act="close">Tutup</button></div>`;
+  if(SQ.step==='baca')return open(h+`<p id="sqmsg" class="mut">${esc(SQ.msg)}</p>`);
+  const r=SQ.r,c=SQ.cands;
+  h+=`<section class="card"><b>${esc(r.toko||'Toko tidak terbaca')}</b><div class="mut">${r.tgl?tglTxt(r.tgl)+' · ':''}${r.items.length} item · total ${r.total?rp(r.total):'tidak terbaca'}</div>
+  ${r.items.slice(0,6).map(i=>`<div class="row pct"><span>${esc(i.item)} ×${i.qty}</span><span class="num">${rp(i.qty*i.harga)}</span></div>`).join('')}${r.items.length>6?`<div class="pct">+${r.items.length-6} item lainnya</div>`:''}</section>`;
+  h+=c.length?`<h3 style="margin:14px 0 8px">Pasangkan ke mutasi bank</h3><p class="mut">Mutasi debet rinci yang belum lengkap dan paling cocok dengan struk ini:</p>`+
+    c.map((x,i)=>`<button class="tx" data-act="sqpas" data-id="${esc(x.t.id)}"><div class="t"><b>${esc(x.t.ket||'Debet gelondongan')}</b><span class="mut">${tglTxt(x.t.tgl)} · ${esc(rekName(x.t.rek))} · belum dirinci ${rp((+x.t.nominal||0)-rinci(x.t))}</span><br><span class="badge ${i===0&&x.sc>=5?'ok':''}">${esc(x.why.join(' · '))}</span></div><div class="num">${rp(+x.t.nominal||0)}</div></button>`).join('')
+    :`<p class="mut" style="margin-top:14px">Tidak ada mutasi debet rinci yang cocok. Kalau belanja ini dibayar tunai/e-wallet atau mutasinya belum diimpor, catat sebagai mutasi baru.</p>`;
+  h+=`<div class="acts" style="margin-top:10px"><button class="btn ${c.length?'ghost':''}" data-act="sqbaru">Catat sebagai mutasi baru</button></div>`;
+  open(h);
+}
 /* ---------- daftar (aturan, rutin, tagihan, tujuan) ---------- */
 const LISTS={
   aturan:{judul:'Aturan posting',f:[['kata','Jika keterangan/item mengandung','text','mis. PLN, INDOMARET, GAJI'],['jenis','Maka jenis','jenis'],['pos','Diposkan ke pos','posAll']]},
@@ -744,7 +796,7 @@ async function delTrx(id){if(!db){T=T.filter(t=>t.id!==id);render();return}await
 
 /* ---------- sheets ---------- */
 const open=h=>{$('#sheet').innerHTML=h;$('#ov').classList.add('show')};
-const close=()=>{$('#ov').classList.remove('show');F=null;IM=null};
+const close=()=>{$('#ov').classList.remove('show');F=null;IM=null;SQ=null};
 const opt=(list,sel,ph)=>(ph?`<option value="">${ph}</option>`:'')+list.map(o=>`<option value="${esc(o.id)}" ${o.id===sel?'selected':''}>${esc(o.nama)}</option>`).join('');
 
 function trxSheet(){
@@ -831,12 +883,14 @@ function rekSheet(id){
   <div class="two"><label class="f"><span>Bank / jenis</span><input id="rb" value="${esc(r.bank)}"></label><label class="f"><span>Pemilik</span><input id="ro" value="${esc(r.pemilik)}"></label></div>
   <div class="two"><label class="f"><span>Tanggal saldo awal</span><input type="date" id="rt" value="${esc(r.tglAwal)}"></label><label class="f"><span>Saldo awal (Rp)</span><input id="rs" inputmode="numeric" data-money value="${fmtIn(r.saldoAwal)}" placeholder="0"></label></div>
   <p class="mut">Transaksi sejak tanggal saldo awal ikut dihitung di rekonsiliasi.</p>
+  <label class="f"><span>Pengenal di mutasi bank (opsional)</span><input id="rk" value="${esc(r.kunci||'')}" placeholder="mis. 4 digit akhir no. rekening, AYU MUSTIKA"></label>
+  <p class="mut">Kata yang muncul di keterangan mutasi saat Anda mentransfer ke rekening ini. Pisahkan dengan koma. Dipakai untuk mengenali transfer antar rekening sendiri secara otomatis.</p>
   <div class="err" id="err"></div><div class="acts"><button class="btn" data-act="saverek">Simpan</button>${r.id?`<button class="btn danger" data-act="delrek">Hapus rekening</button>`:''}</div>`);
 }
 function saveRek(){
   const nama=$('#rn').value.trim();if(!nama){$('#err').textContent='Isi nama rekening.';return}
   let r=S.rekening.find(x=>x.id===F.id);if(!r){r={id:'r'+uid(),saldoBank:null};S.rekening.push(r)}
-  Object.assign(r,{nama,bank:$('#rb').value.trim(),pemilik:$('#ro').value.trim(),tglAwal:$('#rt').value,saldoAwal:num($('#rs').value)});
+  Object.assign(r,{nama,bank:$('#rb').value.trim(),pemilik:$('#ro').value.trim(),tglAwal:$('#rt').value,saldoAwal:num($('#rs').value),kunci:$('#rk').value.trim()});
   close();saveS();
 }
 function delRek(btn){
@@ -872,6 +926,10 @@ document.addEventListener('click',async e=>{
     case'agtambah':{const e=($('#agbaru').value||'').trim().toLowerCase(),er=$('#agerr');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='Email tidak valid.';break}
       b.disabled=true;const r=await sb.from('anggota').upsert({email:e});if(r.error){er.textContent='Gagal: '+r.error.message;b.disabled=false;break}await muatAnggota();render();setSync(e+' ditambahkan');break}
     case'aghapus':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin?';break}const r=await sb.from('anggota').delete().eq('email',b.dataset.v);if(r.error){setSync('Gagal: '+r.error.message,1);break}await muatAnggota();render();break}
+    case'sqpas':{const t=T.find(x=>x.id===b.dataset.id),r=SQ&&SQ.r;if(!t||!r)break;const{rows,n}=keRincian(r.items);SQ=null;
+      F=JSON.parse(JSON.stringify(t));F.rincian=(F.rincian||[]).concat(rows);F.jenisSet=true;F.scanInfo=infoScan(r,n)+' Dipasangkan ke mutasi bank ini; nominal tetap mengikuti bank.';trxSheet();break}
+    case'sqbaru':{const r=SQ&&SQ.r;if(!r)break;const{rows,n}=keRincian(r.items);SQ=null;newTrx();const tn=S.rekening.find(x=>/tunai|cash/i.test(x.nama));
+      Object.assign(F,{jenis:'Gelondongan',jenisSet:true,ket:r.toko||'',tgl:r.tgl||F.tgl,rek:tn?tn.id:F.rek,rincian:rows,nominal:r.total||rows.reduce((a,x)=>a+(num(x.qty)||1)*num(x.harga),0),scanInfo:infoScan(r,n)});trxSheet();break}
     case'rmode':rmode=b.dataset.v;render();break;
     case'pilihbln':M=+b.dataset.v;rmode='bulan';render();scrollTo(0,0);break;
     case'imopen':impOpen();break;
@@ -957,10 +1015,13 @@ document.addEventListener('change',e=>{
   if(el.id==='tglcek'&&el.value){cekDate=el.value>today()?today():el.value;if(cekDate.slice(0,4)===String(year()))M=+cekDate.slice(5,7);render()}
   if(IM&&el.dataset.im!=null){const r=IM.rows[+el.dataset.im];if(el.dataset.k==='sel')r.sel=el.checked;else{r.val=el.value;r.src=''}impSheet();return}
   if(el.id==='scanf'&&el.files[0]&&F){scanStruk(el.files[0]);return}
+  if(el.id==='sqf'&&el.files[0]){const f=el.files[0];el.value='';scanCepat(f);return}
   if(F&&el.dataset.f)F[el.dataset.f]=el.value;
   if(F&&el.dataset.r!=null){const r=F.rincian[+el.dataset.r];r[el.dataset.k]=el.value;if(el.dataset.k==='pos')r.auto='';
     if(el.dataset.k==='item'&&!r.pos&&el.value.trim()){const g=tebakPos(el.value,S.posKeluar);if(g){r.pos=g.pos;r.auto=g.src;trxSheet()}}}
   if(F&&F.jenis!==undefined&&el.dataset.f==='ket'&&F.jenis!=='Transfer'&&!F.pos&&el.value.trim()){
+    const pd=(!F.jenisSet||F.jenis==='Transfer')&&F.rek?tebakPindah(el.value,F.rek,false):null;
+    if(pd){F.jenis='Transfer';F.tujuan=pd.val.slice(2);F.pos='';F.auto=SRC[pd.src];trxSheet();return}
     const g=tebakTrx(el.value,F.jenisSet?F.jenis==='Pemasukan':undefined);
     if(g){if(!F.jenisSet){F.jenis=g.jenis;F.pos=g.pos;F.auto=SRC[g.src];trxSheet()}else if(g.jenis===F.jenis&&g.pos){F.pos=g.pos;F.auto=SRC[g.src];trxSheet()}}}
 });
