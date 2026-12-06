@@ -173,8 +173,8 @@ const SB_URL='https://zdymqtnbenuwaytscdhw.supabase.co',SB_KEY='sb_publishable_K
 const ALLOWED=['lilobaihaqi02@gmail.com','ayumustikapratiwi99@gmail.com'];
 let sb=null,sess=null,authMsg='',authMode='login',recover=false;
 const put=async(tbl,id,data)=>{const r=await sb.from(tbl).upsert({id,data,updated_at:new Date().toISOString()});if(r.error)throw r.error;
-  if(tbl==='trx'){const i=T.findIndex(x=>x.id===id),o=Object.assign({id},data);if(i>=0)T[i]=o;else T.push(o)}if(tbl==='cek')C[id]=data};
-const del=async(tbl,id)=>{const r=await sb.from(tbl).delete().eq('id',id);if(r.error)throw r.error;if(tbl==='trx')T=T.filter(x=>x.id!==id);if(tbl==='cek')delete C[id]};
+  if(tbl==='trx'){const i=T.findIndex(x=>x.id===id),o=Object.assign({id},data);if(i>=0)T[i]=o;else T.push(o)}};
+const del=async(tbl,id)=>{const r=await sb.from(tbl).delete().eq('id',id);if(r.error)throw r.error;if(tbl==='trx')T=T.filter(x=>x.id!==id)};
 
 let rekSel='',C={},cekDate=today(),db=null,S=null,T=[],view='ringkasan',M=new Date().getMonth()+1,filt='Semua',q='',F=null,live=false,saving=Promise.resolve();
 
@@ -316,14 +316,14 @@ function vRekon(){
   if(!S.rekening.length)return h+`<div class="empty">Belum ada rekening. Tambahkan di Pengaturan.</div>`;
   h+=`<section class="card"><div class="row"><h2>Saldo ${tglTxt(d0)}</h2>${C[d0]?'<span class="badge ok">Sudah dicek</span>':''}</div>
   <label class="f" style="margin-top:10px"><span>Tanggal cek</span><input type="date" id="tglcek" value="${esc(d0)}" max="${td}"></label>
-  <p class="mut">Isi saldo yang tertera di m-banking pada tanggal ini. Rekening yang dikosongkan tidak ikut dicek.</p></section>`;
+  <p class="mut">Isi saldo yang tertera di m-banking pada tanggal ini. Tiap rekening tersimpan sendiri, jadi bisa dicek berdua tanpa saling menimpa. Mengosongkan isian lalu menyimpan akan menghapus cek rekening itu.</p></section>`;
   for(const r of S.rekening){
     const cat=saldoCatatan(r,d0),v=c.saldo&&c.saldo[r.id],has=v!=null&&v!=='',d=has?+v-cat:0;
     const st=!has?['Belum diisi','']:Math.abs(d)<1?['Seimbang','ok']:d>0?['Bank lebih besar '+rp(d),'bad']:['Bank lebih kecil '+rp(-d),'bad'];
     h+=`<section class="card"><div class="row"><h3>${esc(r.nama)}</h3><span class="mut">${esc(r.pemilik||'')}</span></div>
     <div class="two" style="margin-top:10px"><div><div class="mut">Menurut catatan</div><div class="v num">${rp(cat)}</div></div>
     <label class="f" style="margin:0"><span>Saldo di bank</span><input inputmode="numeric" data-bank="${esc(r.id)}" data-money value="${has?fmtIn(v):''}" placeholder="0"></label></div>
-    <span class="badge ${st[1]}">${esc(st[0])}</span></section>`;
+    <span class="badge ${st[1]}">${esc(st[0])}</span>${has&&c.oleh&&c.oleh[r.id]?`<span class="pct"> · dicek ${esc(c.oleh[r.id].split('@')[0])}</span>`:''}</section>`;
   }
   h+=`<div class="acts"><button class="btn" data-act="savecek">Simpan pengecekan ${tglTxt(d0)}</button>${C[d0]?`<button class="btn danger" data-act="delcek">Hapus pengecekan ini</button>`:''}</div>`;
   h+=`<section class="card" style="margin-top:14px"><h2>Riwayat ${BLN[M-1]}</h2>`+(hist.length?hist.map(k=>{const st=cekStat(k),cs=C[k].saldo||{};
@@ -380,7 +380,7 @@ async function impor(txt){
   let r=await sb.from('setting').upsert({id:'main',data:o.setting,updated_at:now});if(r.error)throw r.error;
   const rows=o.trx.map(t=>{const{id,...d}=t;return{id,data:d,updated_at:now}});
   for(let i=0;i<rows.length;i+=200){r=await sb.from('trx').upsert(rows.slice(i,i+200));if(r.error)throw r.error}
-  const ck=Object.entries(o.cek||{}).map(([id,d])=>({id,data:d,updated_at:now}));
+  const ck=[];for(const[t,d] of Object.entries(o.cek||{}))for(const[r,v] of Object.entries((d&&d.saldo)||{}))if(v!=null&&v!=='')ck.push({id:t+'__'+r,data:{tgl:t,rek:r,saldo:+v,oleh:(d.oleh&&d.oleh[r])||'',dibuat:Date.now()},updated_at:now});
   if(ck.length){r=await sb.from('cek').upsert(ck);if(r.error)throw r.error}
   await loadAll();
 }
@@ -393,7 +393,11 @@ async function loadTbl(tbl){
   const rows=await fetchAll(tbl);
   if(tbl==='setting'){const m=rows.find(x=>x.id==='main');S=m?JSON.parse(JSON.stringify(m.data)):null;if(S){S.rekening=S.rekening||[];S.kategori=S.kategori||[];S.posMasuk=S.posMasuk||[];S.posKeluar=S.posKeluar||[]}}
   if(tbl==='trx')T=rows.map(x=>Object.assign({id:x.id},x.data));
-  if(tbl==='cek'){const o={};for(const x of rows)o[x.id]=x.data;C=o}
+  if(tbl==='cek'){const o={},g=t=>o[t]=o[t]||{tgl:t,saldo:{},ids:{},oleh:{}};
+    for(const x of rows){const d=x.data||{};
+      if(d.rek){const e=g(d.tgl);e.saldo[d.rek]=d.saldo;e.ids[d.rek]=x.id;e.oleh[d.rek]=d.oleh||''}
+      else{const e=g(d.tgl||x.id);e.legacy=x.id;for(const[k,v] of Object.entries(d.saldo||{}))if(!(k in e.ids)){e.saldo[k]=v;e.ids[k]=null}}}
+    C=o}
 }
 async function loadAll(){
   setSync('Memuat data…');
@@ -425,7 +429,7 @@ function setSync(t,w){const s=$('#sync');s.textContent=t;s.classList.toggle('war
 function saveS(){
   const body=JSON.parse(JSON.stringify(S));render();
   if(!db){setSync('Mode sementara — data tidak tersimpan.',1);return Promise.resolve()}
-  saving=saving.then(()=>put('setting','main',body)).then(()=>setSync('Tersimpan')).catch(e=>setSync(e&&e.code==='quota_exceeded'?'Penyimpanan penuh.':'Gagal menyimpan. Coba lagi.',1));
+  saving=saving.then(()=>put('setting','main',body)).then(()=>setSync('Tersimpan')).catch(e=>setSync('Gagal menyimpan: '+((e&&e.message)||e),1));
   return saving;
 }
 async function saveTrx(t){
@@ -486,7 +490,7 @@ async function saveTrxForm(){
   const rc=j==='Gelondongan'?t.rincian.filter(r=>r.item||num(r.harga)).map(r=>({item:r.item||'',qty:num(r.qty)||1,harga:num(r.harga),pos:r.pos||''})):[];
   if(rc.some(r=>!r.pos))return err('Setiap item rincian perlu pos.');
   const body={id:t.id,tgl:t.tgl,jenis:j,rek:t.rek,pos:(j==='Pemasukan'||j==='Pengeluaran')?t.pos:'',tujuan:j==='Transfer'?t.tujuan:'',ket:t.ket||'',nominal:num(t.nominal),rincian:rc,dibuat:t.dibuat||Date.now()};
-  try{$('#err').textContent='Menyimpan…';await saveTrx(body);const tm=+t.tgl.slice(5,7);if(t.tgl.slice(0,4)===String(year()))M=tm;close();render()}catch(e){err('Gagal menyimpan. Coba lagi.')}
+  try{$('#err').textContent='Menyimpan…';await saveTrx(body);const tm=+t.tgl.slice(5,7);if(t.tgl.slice(0,4)===String(year()))M=tm;close();render()}catch(e){err('Gagal menyimpan: '+((e&&e.message)||'periksa koneksi'))}
 }
 
 function posSheet(kind,id){
@@ -572,14 +576,22 @@ document.addEventListener('click',async e=>{
     case'saverek':saveRek();break;
     case'delrek':delRek(b);break;
     case'pickday':cekDate=b.dataset.v;render();scrollTo(0,0);break;
-    case'savecek':{const sal={};document.querySelectorAll('[data-bank]').forEach(i=>{if(i.value.trim()!=='')sal[i.dataset.bank]=num(i.value)});
-      if(!Object.keys(sal).length){b.textContent='Isi minimal satu saldo';break}
-      const doc={tgl:cekDate,saldo:sal,dibuat:Date.now()};
-      if(!db){C[cekDate]=doc;render();break}
-      try{setSync('Menyimpan…');b.disabled=true;await put('cek',cekDate,doc);setSync('Tersimpan');render()}catch(_){setSync('Gagal menyimpan pengecekan.',1);b.disabled=false}break}
-    case'delcek':if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin hapus?';break}
-      if(!db){delete C[cekDate];render();break}
-      try{await del('cek',cekDate);setSync('Terhapus');render()}catch(_){setSync('Gagal menghapus.',1)}break;
+    case'savecek':{const cur=C[cekDate]||{saldo:{},ids:{}},ops=[],dels=[],now=new Date().toISOString(),me=sess.user.email;
+      document.querySelectorAll('[data-bank]').forEach(i=>{const r=i.dataset.bank,v=i.value.trim(),old=cur.saldo[r],has=old!=null&&old!=='';
+        if(v===''){if(has&&cur.ids[r])dels.push(cur.ids[r])}
+        else if(!has||num(v)!==+old||cur.ids[r]===null)ops.push({id:cekDate+'__'+r,data:{tgl:cekDate,rek:r,saldo:num(v),oleh:me,dibuat:Date.now()},updated_at:now})});
+      if(cur.legacy)for(const[r,v] of Object.entries(cur.saldo))if(cur.ids[r]===null&&!ops.some(o=>o.data.rek===r))ops.push({id:cekDate+'__'+r,data:{tgl:cekDate,rek:r,saldo:+v,oleh:'',dibuat:Date.now()},updated_at:now});
+      if(!ops.length&&!dels.length&&!cur.legacy){b.textContent='Tidak ada perubahan';break}
+      try{setSync('Menyimpan…');b.disabled=true;
+        if(ops.length){const r=await sb.from('cek').upsert(ops);if(r.error)throw r.error}
+        for(const id of dels)await del('cek',id);
+        if(cur.legacy)await del('cek',cur.legacy);
+        await loadTbl('cek');setSync('Tersimpan');render()}
+      catch(e){setSync('Gagal menyimpan: '+(e.message||e),1);b.disabled=false}break}
+    case'delcek':{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Yakin hapus semua cek tanggal ini?';break}
+      const cur=C[cekDate];if(!cur)break;
+      try{for(const id of Object.values(cur.ids).filter(Boolean))await del('cek',id);if(cur.legacy)await del('cek',cur.legacy);await loadTbl('cek');setSync('Terhapus');render()}
+      catch(e){setSync('Gagal menghapus: '+(e.message||e),1)}break}
     case'savetahun':{const y=num($('#tahun').value);if(y>1999&&y<2200){S.tahun=y;saveS()}break}
     case'savekat':{const k=[...new Set($('#kat').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(k.length){S.kategori=k;saveS()}break}
     case'csv':{const s=csv();try{await navigator.clipboard.writeText(s);b.textContent='Tersalin ✓'}catch(_){$('#csvbox').innerHTML=`<textarea class="search" rows="6" style="margin-top:10px" readonly>${esc(s)}</textarea><p class="mut">Pilih semua teks di atas lalu salin.</p>`}break}
