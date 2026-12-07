@@ -179,10 +179,10 @@ const fmtIn=v=>{const n=num(v);return n?n.toLocaleString('id-ID'):''};
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const tglTxt=s=>{if(!s)return'';const[y,m,d]=s.split('-');return +d+' '+BLN[+m-1].slice(0,3)+' '+y};
-const DEFAULT={"tahun": 2026, "tglCek": "", "kategori": ["Anak", "Makanan", "Zakat & Sosial", "Rumah Tangga", "Kendaraan", "Transportasi", "Perawatan Diri", "Kesehatan", "Pendidikan", "Cicilan", "Asuransi", "Pajak", "Hiburan", "Tabungan", "Lain-lain"], "rekening": [{"id": "bsi-ayu", "nama": "BSI Ayu", "bank": "BSI", "pemilik": "Ayu", "tglAwal": "", "saldoAwal": 0}, {"id": "bsi-lilo", "nama": "BSI Lilo", "bank": "BSI", "pemilik": "Lilo", "tglAwal": "", "saldoAwal": 0}, {"id": "bca-lilo", "nama": "BCA Lilo", "bank": "BCA", "pemilik": "Lilo", "tglAwal": "", "saldoAwal": 0}, {"id": "bri-ayu", "nama": "BRI Ayu", "bank": "BRI", "pemilik": "Ayu", "tglAwal": "", "saldoAwal": 0}, {"id": "mandiri-ayu", "nama": "Mandiri Ayu", "bank": "Mandiri", "pemilik": "Ayu", "tglAwal": "", "saldoAwal": 0}, {"id": "tunai", "nama": "Tunai", "bank": "Uang tunai", "pemilik": "Bersama", "tglAwal": "", "saldoAwal": 0}], "posMasuk": [{"id": "m1", "nama": "Gaji pokok Lilo", "rutin": 0, "bulan": {}}, {"id": "m2", "nama": "TBK Lilo", "rutin": 0, "bulan": {}}, {"id": "m3", "nama": "TPK Lilo", "rutin": 0, "bulan": {}}, {"id": "m4", "nama": "Gaji pokok Ayu", "rutin": 0, "bulan": {}}, {"id": "m5", "nama": "Tukin Ayu", "rutin": 0, "bulan": {}}, {"id": "m6", "nama": "Bagi hasil / bunga bank", "rutin": 0, "bulan": {}}, {"id": "m7", "nama": "Pemasukan lain", "rutin": 0, "bulan": {}}], "posKeluar": [{"id": "k1", "nama": "Popok", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k2", "nama": "Susu anak", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k3", "nama": "Perlengkapan mandi & kebersihan bayi", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k4", "nama": "Vitamin & suplemen anak", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k5", "nama": "Baby sitter", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k6", "nama": "Makan & belanja dapur", "kategori": "Makanan", "rutin": 0, "bulan": {}}, {"id": "k7", "nama": "Zakat penghasilan Ayu", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k8", "nama": "Zakat penghasilan Lilo", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k9", "nama": "Kiriman untuk orang tua", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k10", "nama": "Sedekah", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k11", "nama": "Kunjungan orang tua", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k12", "nama": "Dana sosial", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k13", "nama": "Qurban", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k14", "nama": "Sewa rumah", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k15", "nama": "Listrik", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k16", "nama": "Pulsa & paket data", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k17", "nama": "Internet wifi", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k18", "nama": "Laundry", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k19", "nama": "Kebutuhan rumah (sabun, deterjen, dll.)", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k20", "nama": "BBM mobil", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k21", "nama": "e-Tol", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k22", "nama": "Servis mobil", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k23", "nama": "Pajak mobil", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k24", "nama": "BBM motor", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k25", "nama": "Servis motor", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k26", "nama": "Pajak motor", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k27", "nama": "E-money transportasi umum", "kategori": "Transportasi", "rutin": 0, "bulan": {}}, {"id": "k28", "nama": "Parkir", "kategori": "Transportasi", "rutin": 0, "bulan": {}}, {"id": "k29", "nama": "Perawatan gigi", "kategori": "Perawatan Diri", "rutin": 0, "bulan": {}}, {"id": "k30", "nama": "Skincare", "kategori": "Perawatan Diri", "rutin": 0, "bulan": {}}, {"id": "k31", "nama": "Cicilan bank", "kategori": "Cicilan", "rutin": 0, "bulan": {}}, {"id": "k32", "nama": "Tabungan anak", "kategori": "Tabungan", "rutin": 0, "bulan": {}}, {"id": "k33", "nama": "Tabungan rumah", "kategori": "Tabungan", "rutin": 0, "bulan": {}}, {"id": "k34", "nama": "Biaya admin bank", "kategori": "Lain-lain", "rutin": 0, "bulan": {}}, {"id": "k35", "nama": "Lain-lain", "kategori": "Lain-lain", "rutin": 0, "bulan": {}}]};
+const tglTxt=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m&&BLN[+m[2]-1]?+m[3]+' '+BLN[+m[2]-1].slice(0,3)+' '+m[1]:esc(s||'')};
+const DEFAULT={"tahun": 2026, "tglCek": "", "kategori": ["Anak", "Makanan", "Zakat & Sosial", "Rumah Tangga", "Kendaraan", "Transportasi", "Perawatan Diri", "Kesehatan", "Pendidikan", "Cicilan", "Asuransi", "Pajak", "Hiburan", "Tabungan", "Lain-lain"], "rekening": [{"id": "tunai", "nama": "Tunai", "bank": "Uang tunai", "pemilik": "Bersama", "tglAwal": "", "saldoAwal": 0}], "posMasuk": [{"id": "m1", "nama": "Gaji", "rutin": 0, "bulan": {}}, {"id": "m2", "nama": "Tunjangan", "rutin": 0, "bulan": {}}, {"id": "m3", "nama": "Bagi hasil / bunga bank", "rutin": 0, "bulan": {}}, {"id": "m4", "nama": "Pemasukan lain", "rutin": 0, "bulan": {}}], "posKeluar": [{"id": "k1", "nama": "Popok", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k2", "nama": "Susu anak", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k3", "nama": "Perlengkapan mandi & kebersihan bayi", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k4", "nama": "Vitamin & suplemen anak", "kategori": "Anak", "rutin": 0, "bulan": {}}, {"id": "k5", "nama": "Makan & belanja dapur", "kategori": "Makanan", "rutin": 0, "bulan": {}}, {"id": "k6", "nama": "Zakat penghasilan", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k7", "nama": "Sedekah", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k8", "nama": "Kiriman untuk orang tua", "kategori": "Zakat & Sosial", "rutin": 0, "bulan": {}}, {"id": "k9", "nama": "Sewa rumah", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k10", "nama": "Listrik", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k11", "nama": "Pulsa & paket data", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k12", "nama": "Internet wifi", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k13", "nama": "Kebutuhan rumah (sabun, deterjen, dll.)", "kategori": "Rumah Tangga", "rutin": 0, "bulan": {}}, {"id": "k14", "nama": "BBM mobil", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k15", "nama": "e-Tol", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k16", "nama": "BBM motor", "kategori": "Kendaraan", "rutin": 0, "bulan": {}}, {"id": "k17", "nama": "Parkir", "kategori": "Transportasi", "rutin": 0, "bulan": {}}, {"id": "k18", "nama": "Cicilan bank", "kategori": "Cicilan", "rutin": 0, "bulan": {}}, {"id": "k19", "nama": "Tabungan", "kategori": "Tabungan", "rutin": 0, "bulan": {}}, {"id": "k20", "nama": "Biaya admin bank", "kategori": "Lain-lain", "rutin": 0, "bulan": {}}, {"id": "k21", "nama": "Lain-lain", "kategori": "Lain-lain", "rutin": 0, "bulan": {}}]};
 const SB_URL='https://zdymqtnbenuwaytscdhw.supabase.co',SB_KEY='sb_publishable_KdbVwu-aLhS6mhZGbSIyPg_4uUuloLq';
-let akses=null,AG=null;
+let akses=null,AG=null,SV=null,loadErr=false;
 let sb=null,sess=null,authMsg='',authMode='login',recover=false;
 const put=async(tbl,id,data)=>{const r=await sb.from(tbl).upsert({id,data,updated_at:new Date().toISOString()});if(r.error)throw r.error;
   if(tbl==='trx'){const i=T.findIndex(x=>x.id===id),o=Object.assign({id},data);if(i>=0)T[i]=o;else T.push(o)}};
@@ -538,12 +538,14 @@ async function impBaca(){
   const rows=parseMutasi(txt||'');
   if(!rows.length){IM.msg='Tidak ada baris mutasi yang terbaca. Pastikan setiap baris berisi tanggal dan nominal.';return impSheet()}
   const dekat=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5)<=2,sama=(t,r)=>Math.abs((+t.nominal||0)-r.nominal)<1;
+  const pakai=new Set();
   IM.rows=rows.map(r=>{Object.assign(r,impVal(r));const[k,v]=(r.val||'').split(':');
-    const dup=T.some(t=>sama(t,r)&&(
+    const hit=T.find(t=>!pakai.has(t.id)&&sama(t,r)&&(
       (t.jenis==='Transfer'&&k==='T'&&t.rek===IM.rek&&t.tujuan===v&&dekat(t.tgl,r.tgl))||
       (t.jenis==='Transfer'&&k==='F'&&t.rek===v&&t.tujuan===IM.rek&&dekat(t.tgl,r.tgl))||
       (t.jenis==='Transfer'&&r.kredit&&t.tujuan===IM.rek&&dekat(t.tgl,r.tgl))||
       (t.jenis!=='Transfer'&&t.rek===IM.rek&&t.tgl===r.tgl&&((t.jenis==='Pemasukan')===r.kredit))));
+    if(hit)pakai.add(hit.id);const dup=!!hit;
     return Object.assign(r,{dup,sel:!dup})});
   IM.step='review';IM.msg='';impSheet();
 }
@@ -700,7 +702,7 @@ function vTahunan(){
 async function cekAkses(){
   akses=null;render();
   const r=await sb.rpc('is_keluarga');
-  if(r.error){setSync('Gagal memeriksa akses: '+r.error.message,1);akses=false;render();return}
+  if(r.error){setSync('Gagal memeriksa akses: '+r.error.message,1);$('#app').innerHTML=`<section class="card alert"><p>Akses belum bisa diperiksa (koneksi atau server). Coba lagi sebentar.</p><button class="btn sm" data-act="cekakses">Coba lagi</button></section>`;$('#tabs').style.display='none';return}
   akses=!!r.data;if(akses){loadAll();subscribe();muatAnggota()}else render();
 }
 async function muatAnggota(){const r=await sb.from('anggota').select('email').order('ditambah');AG=r.error?null:r.data.map(x=>x.email);if(view==='atur'&&!F)render()}
@@ -740,12 +742,12 @@ async function impor(txt){
 }
 async function fetchAll(tbl){
   let out=[],from=0;
-  for(;;){const r=await sb.from(tbl).select('id,data').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}
+  for(;;){const r=await sb.from(tbl).select(tbl==='setting'?'id,data,updated_at':'id,data').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}
   return out;
 }
 async function loadTbl(tbl){
   const rows=await fetchAll(tbl);
-  if(tbl==='setting'){const m=rows.find(x=>x.id==='main');S=m?JSON.parse(JSON.stringify(m.data)):null;if(S){S.rekening=S.rekening||[];S.kategori=S.kategori||[];S.posMasuk=S.posMasuk||[];S.posKeluar=S.posKeluar||[];S.aturan=S.aturan||[];S.template=S.template||[];S.tagihan=S.tagihan||[];S.tujuan=S.tujuan||[]}}
+  if(tbl==='setting'){const m=rows.find(x=>x.id==='main');S=m?JSON.parse(JSON.stringify(m.data)):null;SV=m?m.updated_at:null;if(S){S.rekening=S.rekening||[];S.kategori=S.kategori||[];S.posMasuk=S.posMasuk||[];S.posKeluar=S.posKeluar||[];S.aturan=S.aturan||[];S.template=S.template||[];S.tagihan=S.tagihan||[];S.tujuan=S.tujuan||[]}}
   if(tbl==='trx')T=rows.map(x=>Object.assign({id:x.id},x.data));
   if(tbl==='cek'){const o={},g=t=>o[t]=o[t]||{tgl:t,saldo:{},ids:{},oleh:{}};
     for(const x of rows){const d=x.data||{};
@@ -755,16 +757,17 @@ async function loadTbl(tbl){
 }
 async function loadAll(){
   setSync('Memuat data…');
+  loadErr=false;
   try{await Promise.all(['setting','trx','cek'].map(loadTbl));live=true;
     if(S&&new Date().getFullYear()!==+S.tahun)M=1;setSync('Tersinkron')}
-  catch(e){live=true;setSync('Gagal memuat data. Periksa koneksi lalu muat ulang.',1)}
+  catch(e){live=true;loadErr=true;setSync('Gagal memuat data: '+((e&&e.message)||'periksa koneksi'),1)}
   if(!F)render();
 }
 let chan=null;const pend={};
 function subscribe(){
   if(chan)return;
   chan=sb.channel('kas').on('postgres_changes',{event:'*',schema:'public'},p=>{
-    const t=p.table;clearTimeout(pend[t]);pend[t]=setTimeout(async()=>{try{await loadTbl(t);if(!F)render()}catch(_){}} ,400);
+    const t=p.table;if(!['setting','trx','cek'].includes(t))return;clearTimeout(pend[t]);pend[t]=setTimeout(async()=>{try{await loadTbl(t);if(!F)render()}catch(_){}} ,400);
   }).subscribe();
 }
 function render(){
@@ -773,6 +776,7 @@ function render(){
   const authed=!!sess&&!recover;$('#tabs').style.display=authed?'':'none';if(!authed){$('#fab').style.display='none';$('#app').innerHTML=vAuth();return}
   if(akses===null){$('#fab').style.display='none';$('#app').innerHTML='<div class="empty">Memeriksa akses…</div>';return}
   if(!akses){$('#fab').style.display='none';$('#app').innerHTML=`<section class="card"><h2>Email ini tidak punya akses</h2><p class="mut">Akun ${esc(sess.user.email)} tidak terdaftar sebagai anggota keluarga untuk data ini.</p><button class="btn" data-act="logout">Keluar</button></section>`;return}
+  if(!S&&loadErr){$('#fab').style.display='none';$('#app').innerHTML=`<section class="card alert"><p>Data belum bisa dimuat. Periksa koneksi internet, lalu coba lagi. Data Anda tetap aman di database.</p><button class="btn sm" data-act="muatulang">Coba lagi</button></section>`;return}
   if(!S){$('#fab').style.display='none';$('#app').innerHTML=live?`<section class="card"><h2>Belum ada data</h2><p class="mut">Mulai dengan struktur awal (rekening, kategori dan pos sesuai Excel Anda, tanpa nominal), atau pulihkan dari backup data lama.</p><div class="acts"><button class="btn" data-act="init">Mulai dengan struktur awal</button></div></section>${vImport()}`:`<div class="empty">Memuat…</div>`;return}
   const v={ringkasan:vRingkasan,transaksi:vTransaksi,rekon:vRekon,anggaran:vAnggaran,atur:vAtur}[view];
   $('#app').innerHTML=v();
@@ -783,8 +787,16 @@ function render(){
 function setSync(t,w){const s=$('#sync');s.textContent=t;s.classList.toggle('warn',!!w)}
 function saveS(){
   const body=JSON.parse(JSON.stringify(S));render();
-  if(!db){setSync('Mode sementara — data tidak tersimpan.',1);return Promise.resolve()}
-  saving=saving.then(()=>put('setting','main',body)).then(()=>setSync('Tersimpan')).catch(e=>setSync('Gagal menyimpan: '+((e&&e.message)||e),1));
+  saving=saving.then(async()=>{
+    const now=new Date().toISOString();setSync('Menyimpan…');
+    if(!SV){const r=await sb.from('setting').insert({id:'main',data:body,updated_at:now});if(r.error){if(r.error.code==='23505')throw{konflik:1};throw r.error}}
+    else{const r=await sb.from('setting').update({data:body,updated_at:now}).eq('id','main').eq('updated_at',SV).select('id');if(r.error)throw r.error;if(!r.data||!r.data.length)throw{konflik:1}}
+    SV=now;setSync('Tersimpan');
+  }).catch(async e=>{
+    try{await loadTbl('setting')}catch(_){}
+    if(!F)render();
+    setSync(e&&e.konflik?'Pengaturan baru saja diubah anggota lain. Data terbaru sudah dimuat — silakan ulangi perubahan Anda.':'Gagal menyimpan: '+((e&&e.message)||e)+'. Perubahan dibatalkan.',1);
+  });
   return saving;
 }
 async function saveTrx(t){
@@ -819,7 +831,7 @@ function trxSheet(){
     <input inputmode="numeric" data-r="${i}" data-k="qty" value="${esc(r.qty)}" placeholder="Qty" aria-label="Qty">
     <input inputmode="numeric" data-r="${i}" data-k="harga" data-money value="${fmtIn(r.harga)}" placeholder="Harga satuan" aria-label="Harga satuan">
     <button class="x" data-act="rdel" data-i="${i}" aria-label="Hapus item">×</button>
-    <select class="full" data-r="${i}" data-k="pos">${opt(S.posKeluar,r.pos,'Pilih pos…')}</select>${r.auto&&r.pos?`<span class="full pct">Pos ditebak dari ${SRC[r.auto]||r.auto}</span>`:''}</div>`).join('')||`<p class="mut">Belum ada item. Boleh disimpan dulu dan dirinci nanti.</p>`)+
+    <select class="full" data-r="${i}" data-k="pos">${opt(S.posKeluar,r.pos,'Pilih pos…')}</select>${r.auto&&r.pos?`<span class="full pct">Pos ditebak dari ${esc(SRC[r.auto]||r.auto)}</span>`:''}</div>`).join('')||`<p class="mut">Belum ada item. Boleh disimpan dulu dan dirinci nanti.</p>`)+
     `<div class="acts"><button class="btn ghost sm" data-act="radd">+ Tambah item</button>${(S.template||[]).length?'<button class="btn ghost sm" data-act="tpick">+ Dari belanja rutin</button>':''}<label class="btn ghost sm filebtn">📷 Scan struk<input type="file" accept="image/*" capture="environment" id="scanf" hidden></label></div>
     <p class="pct" id="scanmsg">${esc(t.scanInfo||'')}</p>`+(t.pick?`<div class="card" style="margin-top:8px"><h3>Belanja rutin</h3>${S.template.map((x,i)=>`<div class="row" style="padding:6px 0;align-items:center"><label class="ck"><input type="checkbox" data-tp="${i}"> ${esc(x.item)} <span class="pct">${rp(+x.harga||0)}</span></label><input data-tq="${i}" inputmode="numeric" value="1" style="width:56px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)"></div>`).join('')}<button class="btn sm" data-act="tadd">Tambahkan yang dicentang</button></div>`:'')+`<div class="tot" id="tot"></div>`;
   }
@@ -869,8 +881,8 @@ function savePos(){
   close();saveS();
 }
 function delPos(btn){
-  const used=T.some(t=>t.pos===F.id||(t.rincian||[]).some(r=>r.pos===F.id));
-  if(used){$('#err').textContent='Pos ini sudah dipakai di transaksi, jadi tidak bisa dihapus. Ganti namanya saja jika perlu.';return}
+  const used=T.some(t=>t.pos===F.id||(t.rincian||[]).some(r=>r.pos===F.id))||['aturan','template','tagihan','tujuan'].some(k=>(S[k]||[]).some(x=>x.pos===F.id));
+  if(used){$('#err').textContent='Pos ini sudah dipakai (di mutasi, tagihan, aturan, belanja rutin, atau tujuan tabungan), jadi tidak bisa dihapus. Ganti namanya saja jika perlu.';return}
   if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Yakin hapus?';return}
   if(F.kind==='M')S.posMasuk=S.posMasuk.filter(p=>p.id!==F.id);else S.posKeluar=S.posKeluar.filter(p=>p.id!==F.id);
   close();saveS();
@@ -879,11 +891,11 @@ function rekSheet(id){
   const r=S.rekening.find(x=>x.id===id)||{id:'',nama:'',bank:'',pemilik:'',tglAwal:year()+'-01-01',saldoAwal:0};
   F={id:r.id};
   open(`<div class="row" style="margin-bottom:14px"><h2>${r.id?'Ubah rekening':'Rekening baru'}</h2><button class="btn ghost sm" data-act="close">Tutup</button></div>
-  <label class="f"><span>Nama rekening</span><input id="rn" value="${esc(r.nama)}" placeholder="mis. BSI Ayu"></label>
+  <label class="f"><span>Nama rekening</span><input id="rn" value="${esc(r.nama)}" placeholder="mis. BSI Pribadi"></label>
   <div class="two"><label class="f"><span>Bank / jenis</span><input id="rb" value="${esc(r.bank)}"></label><label class="f"><span>Pemilik</span><input id="ro" value="${esc(r.pemilik)}"></label></div>
   <div class="two"><label class="f"><span>Tanggal saldo awal</span><input type="date" id="rt" value="${esc(r.tglAwal)}"></label><label class="f"><span>Saldo awal (Rp)</span><input id="rs" inputmode="numeric" data-money value="${fmtIn(r.saldoAwal)}" placeholder="0"></label></div>
   <p class="mut">Transaksi sejak tanggal saldo awal ikut dihitung di rekonsiliasi.</p>
-  <label class="f"><span>Pengenal di mutasi bank (opsional)</span><input id="rk" value="${esc(r.kunci||'')}" placeholder="mis. 4 digit akhir no. rekening, AYU MUSTIKA"></label>
+  <label class="f"><span>Pengenal di mutasi bank (opsional)</span><input id="rk" value="${esc(r.kunci||'')}" placeholder="mis. 4 digit akhir no. rekening, NAMA PEMILIK"></label>
   <p class="mut">Kata yang muncul di keterangan mutasi saat Anda mentransfer ke rekening ini. Pisahkan dengan koma. Dipakai untuk mengenali transfer antar rekening sendiri secara otomatis.</p>
   <div class="err" id="err"></div><div class="acts"><button class="btn" data-act="saverek">Simpan</button>${r.id?`<button class="btn danger" data-act="delrek">Hapus rekening</button>`:''}</div>`);
 }
@@ -899,7 +911,7 @@ function delRek(btn){
   S.rekening=S.rekening.filter(r=>r.id!==F.id);close();saveS();
 }
 function csv(){
-  const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const c=v=>{let x=String(v??'');if(/^[=+\-@]/.test(x)&&isNaN(+x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
   const rows=[['Tanggal','Jenis','Rekening','Rekening Tujuan','Pos','Keterangan','Nominal','Item','Qty','Harga','Pos Item']];
   for(const t of [...T].sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||''))){
     const base=[t.tgl,t.jenis,rekName(t.rek),t.tujuan?rekName(t.tujuan):'',t.pos?posName(t.pos):'',t.ket,t.nominal];
@@ -974,7 +986,10 @@ document.addEventListener('click',async e=>{
     case'savetahun':{const y=num($('#tahun').value);if(y>1999&&y<2200){S.tahun=y;saveS()}break}
     case'savekat':{const k=[...new Set($('#kat').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(k.length){S.kategori=k;saveS()}break}
     case'csv':{const s=csv();try{await navigator.clipboard.writeText(s);b.textContent='Tersalin ✓'}catch(_){$('#csvbox').innerHTML=`<textarea class="search" rows="6" style="margin-top:10px" readonly>${esc(s)}</textarea><p class="mut">Pilih semua teks di atas lalu salin.</p>`}break}
-    case'init':S=JSON.parse(JSON.stringify(DEFAULT));{const y=new Date().getFullYear();S.tahun=y;S.rekening.forEach(r=>r.tglAwal=y+'-01-01')}saveS();break;
+    case'muatulang':loadAll();break;
+    case'cekakses':cekAkses();break;
+    case'init':{const r=await sb.from('setting').select('id').eq('id','main');if(r.error){setSync('Gagal memeriksa data: '+r.error.message,1);break}if(r.data.length){await loadAll();setSync('Data sudah ada dan sudah dimuat.');break}}
+      S=JSON.parse(JSON.stringify(DEFAULT));{const y=new Date().getFullYear();S.tahun=y;S.rekening.forEach(r=>r.tglAwal=y+'-01-01')}saveS();break;
     case'amode':authMode=b.dataset.v;authMsg='';render();break;
     case'login':case'signup':case'reset':{
       const em=($('#em').value||'').trim().toLowerCase(),pw=$('#pw')?$('#pw').value:'';
@@ -1031,6 +1046,8 @@ $('#next').onclick=()=>{if(M<12){M++;render()}};
 $('#fab').onclick=()=>{if(S)newTrx()};
 
 /* ---------- start ---------- */
+let lastVis=Date.now();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&akses&&sess&&Date.now()-lastVis>30000&&!F){loadAll()}if(document.visibilityState==='hidden')lastVis=Date.now()});
 render();
 if(typeof supabase==='undefined'){setSync('Gagal memuat komponen. Periksa koneksi lalu muat ulang.',1)}
 else{
