@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(4vw,14px) 8px}
 .top .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:10px}
-.brand{font-weight:800;font-size:15px;line-height:1.15;flex:1;color:var(--sea);letter-spacing:-.2px}
+.brand{font-weight:800;font-size:15px;line-height:1.15;flex:1;min-width:0;color:var(--sea);letter-spacing:-.2px}
 .mon{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;flex:none}
 .mon button{border:0;background:none;width:44px;height:40px;cursor:pointer;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .mon span{font-weight:700;min-width:112px;text-align:center;font-size:15px}
@@ -72,7 +72,9 @@ main{max-width:760px;margin:auto;padding:16px max(4vw,14px) 120px}
 .bar i.in{background:var(--sea)}.bar i.over{background:var(--mag)}
 .alert{background:var(--magbg);box-shadow:none;display:flex;gap:12px;align-items:center}
 .alert p{margin:0;flex:1}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.row{display:flex;justify-content:space-between;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
+.row>:last-child{margin-left:auto;text-align:right}
+.row>:first-child{min-width:0;overflow-wrap:anywhere}
 details{border-top:1px solid var(--line);padding:10px 0}
 details:first-of-type{border-top:0}
 summary{cursor:pointer;list-style:none}
@@ -86,6 +88,7 @@ summary::-webkit-details-marker{display:none}
 <main id="app"></main>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:12px;font-size:16px}
@@ -106,7 +109,7 @@ nav.tabs button{flex:1;max-width:152px;border:0;background:none;padding:10px 2px
 nav.tabs svg{width:22px;height:22px}
 nav.tabs button.on{color:var(--sea);font-weight:800}
 </style>
-<button class="btn fab" id="fab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Mutasi</button>
+<button class="btn fab" id="fab" aria-label="Catat mutasi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fabt">Mutasi</span></button>
 <nav class="tabs" id="tabs">
   <button data-v="ringkasan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-3H4z"/></svg>Ringkasan</button>
   <button data-v="transaksi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>Mutasi</button>
@@ -126,7 +129,7 @@ nav.tabs button.on{color:var(--sea);font-weight:800}
 .seg button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 2px;font-size:13px;cursor:pointer;min-height:44px}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ri{display:grid;grid-template-columns:minmax(0,1fr) 64px 110px 40px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
+.ri{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
 .ri .full{grid-column:1/-1}
 .ri .x{display:flex;align-items:center;justify-content:center;border:0;background:var(--magbg);color:var(--mag);border-radius:10px;cursor:pointer;font-size:18px}
 .ri input,.ri select{padding:9px 8px}
@@ -179,9 +182,38 @@ label.ck{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
 @media(max-width:520px){.trio{grid-template-columns:1fr}}
 .env{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
 .bar2{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 4px;display:flex}.bar2 i{display:block;height:100%}.bar2 .s{background:var(--sea)}.bar2 .u{background:var(--br)}
-.chip3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;margin-top:4px;color:var(--mut)}.chip3 b{display:block;font-size:14px;color:var(--ink)}
+.chip3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;margin-top:10px;color:var(--mut)}.chip3 span{min-width:0}.chip3 b{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere;white-space:normal}
 .al{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:6px 0}.al input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;min-height:44px}
-@media(max-width:420px){.ym{grid-template-columns:34px minmax(0,1fr) 96px}.ri{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 40px}.mon span{min-width:96px;font-size:14px}.brand{font-size:16px}}
+@media(max-width:560px){
+  .scroll.card{overflow-x:visible}table.koran{min-width:0}.koran thead{display:none}
+  .koran tr{display:grid;grid-template-columns:38px 24px minmax(0,1fr) auto;align-items:start;border-bottom:1px solid var(--line)}
+  .koran td{border:0;padding:8px 4px}
+  .koran td:nth-child(4),.koran td:nth-child(5){grid-column:4;grid-row:1;white-space:nowrap}
+  .koran td:nth-child(4):empty,.koran td:nth-child(5):empty{display:none}
+  .koran tr[data-act] td:nth-child(4)::before{content:'D ';font-size:11px;font-weight:800}
+  .koran tr[data-act] td:nth-child(5)::before{content:'K ';font-size:11px;font-weight:800}
+  .koran tr[data-act] td:nth-child(6){grid-column:3/5;grid-row:2;text-align:right;font-size:12px;color:var(--mut);padding-top:0}
+  .koran tr[data-act] td:nth-child(6)::before{content:'saldo '}
+  .koran tr.sa td:nth-child(4),.koran tr.sa td:nth-child(5){display:none}
+  .koran tr.sa td:nth-child(6){grid-column:4;grid-row:1}
+  .koran tr.ck,.koran tr:not([data-act]):not(.sa){display:block}
+}
+@media(max-width:400px){
+  .fab{width:56px;height:56px;padding:0;border-radius:18px}.fab .fabt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .top{padding:10px 12px 6px}.brand{font-size:13px}
+  .mon button{width:34px;height:38px}.mon span{min-width:0;font-size:13px;padding:0 2px}
+  main{padding-left:12px;padding-right:12px}
+  .card{padding:14px;border-radius:20px}.herob{gap:12px;padding:16px}.herob svg{width:92px;height:92px}
+  .tiles{gap:8px}.tile{padding:12px}.tile b{font-size:15.5px}
+  .ttl{font-size:22px}
+  .chip3{gap:4px;font-size:12px}.chip3 b{font-size:12.5px}
+  .koran-sum b{font-size:14px}
+  .fab{bottom:88px;padding:12px 16px}
+  nav.tabs button{font-size:10.5px;padding:8px 0 10px}
+  .al{grid-template-columns:minmax(0,1fr) 120px}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:420px){.ym{grid-template-columns:34px minmax(0,1fr) 96px}.ri{grid-template-columns:60px minmax(0,1fr) 44px}.brand{font-size:16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -259,7 +291,7 @@ function saldoCatatan(r,tgl){
 
 /* ---------- views ---------- */
 function vRingkasan(){
-  const mc=`<div class="chips"><button class="chip ${rmode==='bulan'?'on':''}" data-act="rmode" data-v="bulan">Bulanan</button><button class="chip ${rmode==='tahun'?'on':''}" data-act="rmode" data-v="tahun">Tahunan ${year()}</button>${adaTab()?`<button class="chip ${rmode==='tabungan'?'on':''}" data-act="rmode" data-v="tabungan">Tabungan</button>`:''}</div>`;
+  const mc=`<div class="chips wrap"><button class="chip ${rmode==='bulan'?'on':''}" data-act="rmode" data-v="bulan">Bulanan</button><button class="chip ${rmode==='tahun'?'on':''}" data-act="rmode" data-v="tahun">Tahunan ${year()}</button>${adaTab()?`<button class="chip ${rmode==='tabungan'?'on':''}" data-act="rmode" data-v="tabungan">Tabungan</button>`:''}</div>`;
   if(rmode==='tahun')return mc+vTahunan();
   if(rmode==='tabungan')return mc+vTabungan();
   const hh=hitung(),{mt,real,belum,nBelum}=hh;
@@ -804,7 +836,7 @@ function vTabungan(){
       return`<button class="env" data-act="lopen" data-k="amplop" data-id="${esc(a.id)}"><div style="display:flex;gap:14px;align-items:center">${tp!==null?cincin(tp,64,7,tp>=100?'var(--sea)':'var(--skyink)'):`<div style="width:64px;height:64px;border-radius:32px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--skyink);flex:none">tanpa<br>target</div>`}<div style="flex:1"><div class="row"><b>${esc(a.nama)}</b><b class="num">${rp(p.masuk)}</b></div>
       <div class="bar2"><i class="s" style="width:${Math.max(0,sisa)/base*100}%"></i><i class="u" style="width:${p.keluar/base*100}%"></i></div>
       <div class="row pct"><span>${+a.target?Math.round(p.masuk/a.target*100)+'% dari target '+rp(a.target):'Tanpa target'}</span><span>${p.bulanIni?'+'+rp(p.bulanIni)+' bulan ini':''}</span></div>
-      <div class="chip3"><span>Terkumpul<b class="num">${rp(p.masuk)}</b></span><span>Dipakai<b class="num out-c">${rp(p.keluar)}</b></span><span>Tersisa<b class="num in-c">${rp(sisa)}</b></span></div></div></div></button>`}).join('')
+      </div></div><div class="chip3"><span>Terkumpul<b class="num">${rp(p.masuk)}</b></span><span>Dipakai<b class="num out-c">${rp(p.keluar)}</b></span><span>Tersisa<b class="num in-c">${rp(sisa)}</b></span></div></button>`}).join('')
       :`<p class="mut">Belum ada pos tabungan. Ketuk <b>+ Pos</b> untuk membuat, mis. Dana pendidikan, Dana darurat, Qurban.</p>`)+`</section>`;
   if(z.belumBagi.length)h+=`<section class="card alert"><div style="flex:1"><b>${z.belumBagi.length} mutasi tabungan belum dibagi ke pos</b>${z.belumBagi.slice(0,5).map(t=>`<button class="tx" data-act="edit" data-id="${esc(t.id)}" style="margin-top:8px"><div class="t"><b>${esc(t.ket||'Mutasi tabungan')}</b><span class="mut">${tglTxt(t.tgl)} · dibagi ${rp(sumO(t.bagi))} dari ${rp(+t.nominal||0)}</span></div></button>`).join('')}</div></section>`;
   const key=mkey(),act=T.filter(t=>arahTab(t)&&(t.tgl||'').startsWith(key)).sort((a,b)=>(b.tgl||'').localeCompare(a.tgl||''));
@@ -821,7 +853,7 @@ function vTabChart(){
   while(y*12+m<=+now.slice(0,4)*12+ +now.slice(5)&&ms.length<36){ms.push(y+'-'+pad(m));m++;if(m>12){m=1;y++}}
   const pts=ms.map(mm=>{const z=tabStat(mm+'-31');return{mm,k:z.kum,s:z.saldo}});
   if(pts.length<2)return'';
-  const W=640,H=220,pl=56,pr=16,pt=16,pb=26,mx=Math.max(1,...pts.map(p=>p.k))*1.1,X=i=>pl+i*(W-pl-pr)/(pts.length-1),Y=v=>pt+(H-pt-pb)*(1-v/mx);
+  const W=Math.max(300,Math.min(640,(window.innerWidth||640)-60)),H=W<420?200:220,pl=W<420?44:56,pr=16,pt=16,pb=26,mx=Math.max(1,...pts.map(p=>p.k))*1.1,X=i=>pl+i*(W-pl-pr)/(pts.length-1),Y=v=>pt+(H-pt-pb)*(1-v/mx);
   const mag=Math.pow(10,Math.floor(Math.log10(mx))),step=mx/mag>5?mag:mag/2,ticks=[];for(let v=0;v<=mx;v+=step)ticks.push(v);
   const area=`M${X(0)} ${Y(0)} `+pts.map((p,i)=>`L${X(i)} ${Y(Math.max(0,p.s))}`).join(' ')+` L${X(pts.length-1)} ${Y(0)}Z`,line=pts.map((p,i)=>`${i?'L':'M'}${X(i)} ${Y(p.k)}`).join(' '),last=pts.at(-1);
   return`<section class="card"><h2>Total tabungan terus naik, kini ${rp(last.k)}</h2><p class="pct" style="margin:4px 0 0">Sejak ${BLN[+first.slice(5)-1]} ${first.slice(0,4)} · garis tidak turun walau tabungan dipakai</p>
